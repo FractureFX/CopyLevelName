@@ -35,7 +35,7 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 		newMenu->addChild(copyableText);
 		copyableText->setPosition(oldPos);
 
-		titlelabel->removeFromParent();
+		titlelabel->setVisible(false);
 
 		return true;
 	}
