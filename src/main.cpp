@@ -3,13 +3,13 @@
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelCell.hpp>
 #include <Geode/ui/Notification.hpp>
-#include <unordered_map>
 
 using namespace geode::prelude;
 
-std::string lvlname;
-
 class $modify(MyLevelInfoLayer, LevelInfoLayer) {
+	struct Fields {
+		std::string lvlname;
+	};
 	bool init(GJGameLevel* level, bool challenge) {
 		if (!LevelInfoLayer::init(level, challenge)) return false;
 		
@@ -20,7 +20,7 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 			return true;
 		}
 
-		lvlname = titlelabel->getString();
+		m_fields->lvlname = level->m_levelName;
 
 		auto oldPos = titlelabel->getPosition();
 		auto oldScale = titlelabel->getScale();
@@ -29,7 +29,7 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 		newMenu->setPosition({0,0});
 		this->addChild(newMenu);
 		
-		auto newTitle = CCLabelBMFont::create(lvlname.c_str(), "bigFont.fnt");
+		auto newTitle = CCLabelBMFont::create(m_fields->lvlname.c_str(), "bigFont.fnt");
 		newTitle->setScale(oldScale);
 
 		auto copyableText = CCMenuItemSpriteExtra::create(newTitle, this, menu_selector(MyLevelInfoLayer::onNewTitle));
@@ -45,14 +45,15 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 	}
 
 	void onNewTitle(CCObject* sender) {
-		clipboard::write(lvlname);
+		clipboard::write(m_fields->lvlname);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}
 };
 
-std::string lvlnamePause;
-
 class $modify(MyPauseLayer, PauseLayer) {
+	struct Fields {
+		std::string lvlnamePause;
+	};
 	void customSetup() {
 		PauseLayer::customSetup();
 
@@ -66,7 +67,7 @@ class $modify(MyPauseLayer, PauseLayer) {
 		
 		auto playLayer = PlayLayer::get();
 		auto lvl = playLayer->m_level;
-		lvlnamePause = lvl->m_levelName;
+		m_fields->lvlnamePause = lvl->m_levelName;
 
 		auto pos = titlelabel->getPosition();
 		auto scale = titlelabel->getScale();
@@ -75,7 +76,7 @@ class $modify(MyPauseLayer, PauseLayer) {
 		titleMenu->setPosition({0,0});
 		mainLayer->addChild(titleMenu);
 
-		auto newTitle = CCLabelBMFont::create(lvlnamePause.c_str(), "bigFont.fnt");
+		auto newTitle = CCLabelBMFont::create(m_fields->lvlnamePause.c_str(), "bigFont.fnt");
 		newTitle->setScale(scale);
 
 		auto newClickTitle = CCMenuItemSpriteExtra::create(newTitle, this, menu_selector(MyPauseLayer::onPauseTitle));
@@ -89,15 +90,16 @@ class $modify(MyPauseLayer, PauseLayer) {
 	}
 
 	void onPauseTitle(CCObject* sender) {
-		clipboard::write(lvlnamePause);
+		clipboard::write(m_fields->lvlnamePause);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}
 };
 
-std::unordered_map<LevelCell*, std::string> cellNames;
-
 class $modify(MyLevelCell, LevelCell) {
-    void loadFromLevel(GJGameLevel* level) {
+    struct Fields {
+		std::string cellName;
+	};
+	void loadFromLevel(GJGameLevel* level) {
 		LevelCell::loadFromLevel(level);
         auto mainLayer = this->getChildByID("main-layer");
         auto oldTitle = static_cast<CCLabelBMFont*>(
@@ -107,7 +109,7 @@ class $modify(MyLevelCell, LevelCell) {
             return;
         }
 
-    	cellNames[this] = oldTitle->getString();
+    	m_fields->cellName = level->m_levelName;
 
         auto pos = oldTitle->getPosition();
         auto scale = oldTitle->getScale();
@@ -116,7 +118,7 @@ class $modify(MyLevelCell, LevelCell) {
         titleMenu->setPosition({0,0});
         mainLayer->addChild(titleMenu);
 
-        auto newTitle = CCLabelBMFont::create(cellNames[this].c_str(), "bigFont.fnt");
+        auto newTitle = CCLabelBMFont::create(m_fields->cellName.c_str(), "bigFont.fnt");
         newTitle->setScale(scale);
 
         auto newClickTitle = CCMenuItemSpriteExtra::create(newTitle, this, menu_selector(MyLevelCell::onCellTitleClick));
@@ -131,7 +133,7 @@ class $modify(MyLevelCell, LevelCell) {
     }
 
 	void onCellTitleClick(CCObject* sender) {
-		clipboard::write(cellNames[this]);
+		clipboard::write(m_fields->cellName);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}
 };

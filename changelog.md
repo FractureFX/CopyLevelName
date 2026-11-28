@@ -1,3 +1,6 @@
+# v1.0.5
+- Made a way better way to copy names (internally)
+
 # v1.0.4
 - Added copying functionality in level cells
 
