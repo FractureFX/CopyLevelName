@@ -1,4 +1,7 @@
 #include <Geode/modify/LevelInfoLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
+#include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/LevelCell.hpp>
 #include <Geode/ui/Notification.hpp>
 
 using namespace geode::prelude;
@@ -44,6 +47,51 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 
 	void onNewTitle(CCObject* sender) {
 		clipboard::write(lvlname);
+		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
+	}
+};
+
+std::string lvlnamePause;
+
+class $modify(MyPauseLayer, PauseLayer) {
+	void customSetup() {
+		PauseLayer::customSetup();
+
+		auto mainLayer = this->getChildByID("main-layer");
+		auto titlelabelPause = static_cast<CCLabelBMFont*>(
+			mainLayer->getChildByID("level-name")
+		);
+		if (!titlelabelPause) {
+			return;
+		}
+		
+		auto playLayer = PlayLayer::get();
+		auto lvl = playLayer->m_level;
+		lvlnamePause = lvl->m_levelName;
+
+		auto pos = titlelabelPause->getPosition();
+		auto scale = titlelabelPause->getScale();
+
+		auto titleMenuPause = CCMenu::create();
+		titleMenuPause->setPosition({0,0});
+		mainLayer->addChild(titleMenuPause);
+
+		auto newPauseTitle = CCLabelBMFont::create(lvlnamePause.c_str(), "bigFont.fnt");
+		newPauseTitle->setScale(scale);
+
+		auto newClickTitle = CCMenuItemSpriteExtra::create(newPauseTitle, this, menu_selector(MyPauseLayer::onPauseTitle));
+		newClickTitle->setID("new-click-title");
+
+		titleMenuPause->addChild(newClickTitle);
+		newClickTitle->setPosition(pos);
+
+		titlelabelPause->setPosition(pos);
+		titlelabelPause->setScale(scale);	
+		titlelabelPause->setVisible(false);
+	}
+
+	void onPauseTitle(CCObject* sender) {
+		clipboard::write(lvlnamePause);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}
 };

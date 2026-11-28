@@ -1,3 +1,6 @@
+# v1.0.3
+- Made title also copyable in the pause menu (level cell copying is coming soon)
+
 # v1.0.2
 - Fixed old title position, this should help solve any potential incompatibilities with the mod 
 
