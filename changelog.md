@@ -1,5 +1,8 @@
-# 1.0.1
+# v1.0.2
+- Fixed old title position, this should help solve any potential incompatibilities with the mod 
+
+# v1.0.1
 - Small tweak
 
-# 1.0.0
+# v1.0.0
 - Mod release
