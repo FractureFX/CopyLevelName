@@ -3,6 +3,7 @@
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelCell.hpp>
 #include <Geode/ui/Notification.hpp>
+#include <unordered_map>
 
 using namespace geode::prelude;
 
@@ -26,14 +27,12 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 
 		auto newMenu = CCMenu::create();
 		newMenu->setPosition({0,0});
-		newMenu->setID("copy-title-menu");
 		this->addChild(newMenu);
 		
 		auto newTitle = CCLabelBMFont::create(lvlname.c_str(), "bigFont.fnt");
 		newTitle->setScale(oldScale);
 
 		auto copyableText = CCMenuItemSpriteExtra::create(newTitle, this, menu_selector(MyLevelInfoLayer::onNewTitle));
-		copyableText->setID("level-title-new");
 
 		newMenu->addChild(copyableText);
 		copyableText->setPosition(oldPos);
@@ -58,10 +57,10 @@ class $modify(MyPauseLayer, PauseLayer) {
 		PauseLayer::customSetup();
 
 		auto mainLayer = this->getChildByID("main-layer");
-		auto titlelabelPause = static_cast<CCLabelBMFont*>(
+		auto titlelabel = static_cast<CCLabelBMFont*>(
 			mainLayer->getChildByID("level-name")
 		);
-		if (!titlelabelPause) {
+		if (!titlelabel) {
 			return;
 		}
 		
@@ -69,29 +68,70 @@ class $modify(MyPauseLayer, PauseLayer) {
 		auto lvl = playLayer->m_level;
 		lvlnamePause = lvl->m_levelName;
 
-		auto pos = titlelabelPause->getPosition();
-		auto scale = titlelabelPause->getScale();
+		auto pos = titlelabel->getPosition();
+		auto scale = titlelabel->getScale();
 
-		auto titleMenuPause = CCMenu::create();
-		titleMenuPause->setPosition({0,0});
-		mainLayer->addChild(titleMenuPause);
+		auto titleMenu = CCMenu::create();
+		titleMenu->setPosition({0,0});
+		mainLayer->addChild(titleMenu);
 
-		auto newPauseTitle = CCLabelBMFont::create(lvlnamePause.c_str(), "bigFont.fnt");
-		newPauseTitle->setScale(scale);
+		auto newTitle = CCLabelBMFont::create(lvlnamePause.c_str(), "bigFont.fnt");
+		newTitle->setScale(scale);
 
-		auto newClickTitle = CCMenuItemSpriteExtra::create(newPauseTitle, this, menu_selector(MyPauseLayer::onPauseTitle));
-		newClickTitle->setID("new-click-title");
+		auto newClickTitle = CCMenuItemSpriteExtra::create(newTitle, this, menu_selector(MyPauseLayer::onPauseTitle));
 
-		titleMenuPause->addChild(newClickTitle);
+		titleMenu->addChild(newClickTitle);
 		newClickTitle->setPosition(pos);
 
-		titlelabelPause->setPosition(pos);
-		titlelabelPause->setScale(scale);	
-		titlelabelPause->setVisible(false);
+		titlelabel->setPosition(pos);
+		titlelabel->setScale(scale);	
+		titlelabel->setVisible(false);
 	}
 
 	void onPauseTitle(CCObject* sender) {
 		clipboard::write(lvlnamePause);
+		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
+	}
+};
+
+std::unordered_map<LevelCell*, std::string> cellNames;
+
+class $modify(MyLevelCell, LevelCell) {
+    void loadFromLevel(GJGameLevel* level) {
+		LevelCell::loadFromLevel(level);
+        auto mainLayer = this->getChildByID("main-layer");
+        auto oldTitle = static_cast<CCLabelBMFont*>(
+            mainLayer->getChildByID("level-name")
+        );
+        if (!oldTitle) {
+            return;
+        }
+
+    	cellNames[this] = oldTitle->getString();
+
+        auto pos = oldTitle->getPosition();
+        auto scale = oldTitle->getScale();
+
+        auto titleMenu = CCMenu::create();
+        titleMenu->setPosition({0,0});
+        mainLayer->addChild(titleMenu);
+
+        auto newTitle = CCLabelBMFont::create(cellNames[this].c_str(), "bigFont.fnt");
+        newTitle->setScale(scale);
+
+        auto newClickTitle = CCMenuItemSpriteExtra::create(newTitle, this, menu_selector(MyLevelCell::onCellTitleClick));
+
+        titleMenu->addChild(newClickTitle);
+        newClickTitle->setPosition(pos);
+		newClickTitle->setAnchorPoint({0,0.5});
+
+        oldTitle->setPosition(pos);
+        oldTitle->setScale(scale);    
+        oldTitle->setVisible(false);
+    }
+
+	void onCellTitleClick(CCObject* sender) {
+		clipboard::write(cellNames[this]);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}
 };

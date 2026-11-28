@@ -1,3 +1,6 @@
+# v1.0.4
+- Added copying functionality in level cells
+
 # v1.0.3
 - Made title also copyable in the pause menu (level cell copying is coming soon)
 

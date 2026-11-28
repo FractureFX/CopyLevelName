@@ -8,7 +8,7 @@
 	},
 	"id": "fracturefx.copy-level-name",
 	"name": "Copy Level Name",
-	"version": "v1.0.3",
+	"version": "v1.0.4",
 	"developer": "FractureFX",
 	"description": "Copy the level name in the level menu!",
 	"dependencies": {
