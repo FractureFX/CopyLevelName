@@ -2,7 +2,6 @@
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/LevelCell.hpp>
-#include <Geode/ui/Notification.hpp>
 
 using namespace geode::prelude;
 
@@ -44,7 +43,7 @@ class $modify(MyLevelInfoLayer, LevelInfoLayer) {
 		return true;
 	}
 
-	void onNewTitle(CCObject* sender) {
+	void onNewTitle(CCObject*) {
 		clipboard::write(m_fields->lvlname);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}
@@ -89,7 +88,7 @@ class $modify(MyPauseLayer, PauseLayer) {
 		titlelabel->setVisible(false);
 	}
 
-	void onPauseTitle(CCObject* sender) {
+	void onPauseTitle(CCObject*) {
 		clipboard::write(m_fields->lvlnamePause);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}
@@ -99,8 +98,8 @@ class $modify(MyLevelCell, LevelCell) {
     struct Fields {
 		std::string cellName;
 	};
-	void loadFromLevel(GJGameLevel* level) {
-		LevelCell::loadFromLevel(level);
+	void loadCustomLevelCell() {
+		LevelCell::loadCustomLevelCell();
         auto mainLayer = this->getChildByID("main-layer");
         auto oldTitle = static_cast<CCLabelBMFont*>(
             mainLayer->getChildByID("level-name")
@@ -109,6 +108,7 @@ class $modify(MyLevelCell, LevelCell) {
             return;
         }
 
+		auto level = this->m_level;
     	m_fields->cellName = level->m_levelName;
 
         auto pos = oldTitle->getPosition();
@@ -128,11 +128,11 @@ class $modify(MyLevelCell, LevelCell) {
 		newClickTitle->setAnchorPoint({0,0.5});
 
         oldTitle->setPosition(pos);
-        oldTitle->setScale(scale);    
+        oldTitle->setScale(0.f);   
         oldTitle->setVisible(false);
     }
 
-	void onCellTitleClick(CCObject* sender) {
+	void onCellTitleClick(CCObject*) {
 		clipboard::write(m_fields->cellName);
 		Notification::create("Copied to clipboard!", NotificationIcon::Success)->show();
 	}

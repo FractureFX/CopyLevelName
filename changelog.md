@@ -1,3 +1,7 @@
+# v1.0.6
+- Bugfix for Level Tags mod
+- Minor code tweaks
+
 # v1.0.5
 - Made a way better way to copy names (internally)
 
